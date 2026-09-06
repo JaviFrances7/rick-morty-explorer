@@ -7,7 +7,7 @@ import Footer from "../components/Footer";
 import SearchForm from "../components/SearchForm";
 import CharactersGrid from "../components/CharactersGrid";
 
-import { getCharacters } from "../services/characterService";
+import { getCharacters } from "../services/CharacterService";
 import { getEpisodeCharacters } from "../services/EpisodeService";
 
 function Home() {
@@ -24,34 +24,34 @@ function Home() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
+    async function loadCharacters() {
+      try {
+        if (page === 1) {
+          setLoading(true);
+        } else {
+          setLoadingMore(true);
+        }
+
+        const data = await getCharacters(page);
+
+        if (page === 1) {
+          setCharacters(data.results);
+        } else {
+          setCharacters((prevCharacters) => [...prevCharacters, ...data.results]);
+        }
+
+        setLoading(false);
+        setLoadingMore(false);
+      } catch (error) {
+        console.log(error);
+
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    }
+
     loadCharacters();
   }, [page]);
-
-  async function loadCharacters() {
-    try {
-      if (page === 1) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
-
-      const data = await getCharacters(page);
-
-      if (page === 1) {
-        setCharacters(data.results);
-      } else {
-        setCharacters((prevCharacters) => [...prevCharacters, ...data.results]);
-      }
-
-      setLoading(false);
-      setLoadingMore(false);
-    } catch (error) {
-      console.log(error);
-
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }
 
   async function handleEpisodeSearch(value) {
     setEpisodeSearch(value);
